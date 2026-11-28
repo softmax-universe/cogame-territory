@@ -242,7 +242,8 @@
       ],
       "env": {
         "COWORLD_LLM_ENABLED": "true",
-        "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5"
+        "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
+        "COWORLD_LLM_MAX_TOKENS": "2048"
       },
       "source_url": "https://github.com/softmax-universe/cogame-territory/tree/main",
       "id": "territory-llm",

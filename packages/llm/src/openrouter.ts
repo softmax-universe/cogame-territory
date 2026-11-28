@@ -123,7 +123,13 @@ export class OpenRouterLlmClient {
       .positive()
       .max(600_000)
       .parse(opts.timeoutMs ?? config.timeoutMs);
-    this.#maxTokens = opts.maxTokens ?? 1024;
+    const envMaxTokens = process.env.COWORLD_LLM_MAX_TOKENS?.trim();
+    this.#maxTokens = z
+      .number()
+      .int()
+      .positive()
+      .max(32_768)
+      .parse(opts.maxTokens ?? (envMaxTokens ? Number(envMaxTokens) : 1024));
     this.#temperature = opts.temperature ?? Number(process.env.COWORLD_LLM_TEMPERATURE ?? 0);
     this.#endpoint = (endpoint ?? opts.baseUrl ?? "https://openrouter.ai/api").replace(/\/+$/, "");
     this.#apiKey = endpoint ? "sidecar" : (opts.apiKey ?? process.env.OPENROUTER_API_KEY);

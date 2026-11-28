@@ -102,6 +102,7 @@ describe("coworld_manifest_template.json", () => {
         expect(p.env).toEqual({
           COWORLD_LLM_ENABLED: "true",
           COWORLD_LLM_MODEL: "anthropic/claude-haiku-4.5",
+          COWORLD_LLM_MAX_TOKENS: "2048",
         });
       } else {
         expect(Object.keys(p.env)).toEqual(["PLAYER_SCRIPTED"]);

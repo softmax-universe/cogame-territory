@@ -66,6 +66,25 @@ describe("native direct text action", () => {
     expect(llmUsageTotals()).toMatchObject({ calls: 1, inputTokens: 100, outputTokens: 20 });
   });
 
+  it("honors COWORLD_LLM_MAX_TOKENS for learner calls", async () => {
+    vi.stubEnv("COWORLD_LLM_ENDPOINT", "http://sidecar");
+    vi.stubEnv("COWORLD_LLM_MODEL", "checkpoint/test");
+    vi.stubEnv("COWORLD_LLM_MAX_TOKENS", "2048");
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+      new Response(JSON.stringify(response), {
+        headers: { "X-Softmax-Llm-Call-Id": callId },
+      }),
+    );
+    await new OpenRouterLlmClient({ fetch }).complete({
+      purpose: { kind: "learner" },
+      signal: AbortSignal.timeout(30_000),
+      ...ping,
+      recordGeneration: () => {},
+    });
+    const [, init] = fetch.mock.calls[0]!;
+    expect(JSON.parse(String(init!.body)).max_tokens).toBe(2048);
+  });
+
   it.each(["http", "malformed", "network"])(
     "keeps failed %s request evidence without inventing a call ID",
     async (kind) => {

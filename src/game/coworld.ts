@@ -187,6 +187,7 @@ const players: PlayerRunnable[] = [
     env: {
       COWORLD_LLM_ENABLED: "true",
       COWORLD_LLM_MODEL: "anthropic/claude-haiku-4.5",
+      COWORLD_LLM_MAX_TOKENS: "2048",
     },
     source_url: SOURCE_TREE,
     description:
