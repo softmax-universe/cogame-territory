@@ -27,9 +27,9 @@ import { promptSelectionSchema } from "./prompt-selection.js";
 
 type Ctx = PlayerDecideContext<TerritorySeamState, TerritoryDecision, TerritoryView>;
 
-/** Haiku 4.5. `maxTokens: 900` — 400 truncates ("cut off at max_tokens"). */
+/** Haiku 4.5. Default 2048 tokens (900 truncates mid-fence on mid-game turns); honors COWORLD_LLM_MAX_TOKENS. */
 const DEFAULT_MODEL = "anthropic/claude-haiku-4.5";
-const MAX_TOKENS = 900;
+const DEFAULT_MAX_TOKENS = 2048;
 
 /** The LLM policy: one direct native model call per observation.
  *  Never substitutes a scripted or empty-hold action on backend, invalid-model,
@@ -37,9 +37,11 @@ const MAX_TOKENS = 900;
  *  host records a terminal failure instead of default gameplay scores. */
 export function makeLlmDecide(doctrine: string): (ctx: Ctx) => Promise<TerritoryDecision> {
   const model = env.COWORLD_LLM_MODEL?.trim() || DEFAULT_MODEL;
+  const envMaxTokens = env.COWORLD_LLM_MAX_TOKENS?.trim();
+  const maxTokens = envMaxTokens ? Number(envMaxTokens) : DEFAULT_MAX_TOKENS;
   const client = new OpenRouterLlmClient({
     model,
-    maxTokens: MAX_TOKENS,
+    maxTokens,
   });
   return async (ctx) => {
     const view = ctx.view as TerritoryObservation;
